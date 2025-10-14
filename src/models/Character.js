@@ -60,4 +60,18 @@ const characterSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model('Character', characterSchema);
+characterSchema.set('toJSON', {
+  transform: (_document, returnedObject) => {
+    returnedObject.id = returnedObject._id.toString();
+    delete returnedObject._id;
+    delete returnedObject.__v;
+    delete returnedObject.createdAt;
+    delete returnedObject.updatedAt;
+    delete returnedObject.player;
+    delete returnedObject.campaign;
+  }
+});
+
+const Character = mongoose.model('Character', characterSchema);
+
+export default Character;
