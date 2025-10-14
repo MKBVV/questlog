@@ -19,13 +19,15 @@ const campaignSchema = new mongoose.Schema(
     players: [
       {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User'
+        ref: 'User',
+        default: []
       }
     ],
     quests: [
       {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Quest'
+        ref: 'Quest',
+        default: []
       }
     ]
   },
