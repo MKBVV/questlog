@@ -27,3 +27,13 @@ app.get('/campaigns', async (req, res) => {
   const campaigns = await Campaign.find().populate('dm players quests');
   res.json(campaigns);
 });
+
+app.get('/quests', async (req, res) => {
+  const quests = await Quest.find().populate('campaign');
+  res.json(quests);
+});
+
+app.get('/characters', async (req, res) => {
+  const characters = await Character.find().populate('player campaign');
+  res.json(characters);
+});
