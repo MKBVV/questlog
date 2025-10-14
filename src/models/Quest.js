@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const questSchema = new mongoose.Schema(
   {
@@ -36,6 +36,4 @@ questSchema.set('toJSON', {
   }
 });
 
-const Quest = mongoose.model('Quest', questSchema);
-
-export default Quest;
+export default mongoose.model('Quest', questSchema);

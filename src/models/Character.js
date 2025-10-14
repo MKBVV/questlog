@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const characterSchema = new mongoose.Schema(
   {
@@ -72,6 +72,4 @@ characterSchema.set('toJSON', {
   }
 });
 
-const Character = mongoose.model('Character', characterSchema);
-
-export default Character;
+export default mongoose.model('Character', characterSchema);

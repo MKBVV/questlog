@@ -1,12 +1,13 @@
-const express = require('express');
-const dotenv = require('dotenv');
-const connectDB = require('./config/db');
-import User from './models/User';
-import Quest from './models/Quest';
-import Character from './models/Character';
-import Campaign from './models/Campaign';
+import express from 'express';
+import dotenv from 'dotenv';
+import connectDB from './config/db.js';
 
-import { HttpError } from './utils/HttpError';
+import User from './models/User.js';
+import Quest from './models/Quest.js';
+import Character from './models/Character.js';
+import Campaign from './models/Campaign.js';
+
+import { HttpError } from './utils/HttpError.js';
 
 dotenv.config();
 connectDB();
@@ -16,3 +17,13 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+app.get('/users', async (req, res) => {
+  const users = await User.find();
+  res.json(users);
+});
+
+app.get('/campaigns', async (req, res) => {
+  const campaigns = await Campaign.find().populate('dm players quests');
+  res.json(campaigns);
+});

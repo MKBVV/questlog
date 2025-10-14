@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const campaignSchema = new mongoose.Schema(
   {
@@ -47,6 +47,4 @@ campaignSchema.set('toJSON', {
   }
 });
 
-const Campaign = mongoose.model('Campaign', campaignSchema);
-
-export default Campaign;
+export default mongoose.model('Campaign', campaignSchema);
