@@ -150,3 +150,38 @@ export const questIdSchema = {
     }
   }
 };
+
+export const registerSchema = {
+  email: {
+    in: ['body'],
+    notEmpty: { errorMessage: "'email' field is required" },
+    isEmail: { errorMessage: "'email' must be a valid email address" }
+  },
+  password: {
+    in: ['body'],
+    notEmpty: { errorMessage: "'password' field is required" },
+    isStrongPassword: {
+      options: {
+        minLength: 8,
+        minSymbols: 0,
+        minUpperCase: 1,
+        minNumbers: 1
+      },
+      errorMessage:
+        "'password' must be 8 characters long, may not contain symbols, must have at least 1 uppercase character, and 1 number required."
+    }
+  }
+};
+
+export const loginSchema = {
+  email: {
+    in: ['body'],
+    notEmpty: { errorMessage: "'email' field is required" },
+    isEmail: { errorMessage: "'email' must be a valid email address" }
+  },
+  password: {
+    in: ['body'],
+    notEmpty: { errorMessage: "'password' field is required" },
+    isString: { errorMessage: "'password' must be a string" }
+  }
+};
