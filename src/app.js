@@ -7,6 +7,10 @@ import Quest from './models/Quest.js';
 import Character from './models/Character.js';
 import Campaign from './models/Campaign.js';
 
+import { validate } from './middleware/validateRequest.js';
+import { errorHandler, unknownEndpoint } from './middleware/errorHandlers.js';
+import { sessionMiddleware } from './middleware/session.js';
+import { requireAdmin, requireAuth } from './middleware/auth.js';
 import { HttpError } from './utils/HttpError.js';
 
 dotenv.config();
