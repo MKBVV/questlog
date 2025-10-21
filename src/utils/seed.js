@@ -6,8 +6,8 @@ import User from '../models/User.js';
 import Quest from '../models/Quest.js';
 import Character from '../models/Character.js';
 import Campaign from '../models/Campaign.js';
-
-mongoose.connect(process.env.MONGO_URI).then(async () => {
+//MONGO_URI for localhost, MONGODB_URI for compass
+mongoose.connect(process.env.MONGODB_URI).then(async () => {
   await Promise.all([
     User.deleteMany({}).exec(),
     Campaign.deleteMany({}).exec(),
