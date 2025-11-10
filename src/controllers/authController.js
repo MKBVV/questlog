@@ -7,7 +7,7 @@ import { validate } from '../middleware/validateRequest.js';
 const router = express.Router();
 
 router.post('/register', validate(registerSchema), async (req, res) => {
-  const { email, password, username } = req.body;
+  const { email, password, username, role } = req.body;
 
   const existingUser = await User.findOne({ email });
   if (existingUser) {
@@ -19,7 +19,7 @@ router.post('/register', validate(registerSchema), async (req, res) => {
     email,
     username: username || email.split('@')[0],
     passwordHash,
-    role: 'player'
+    role: role || 'player'
   });
 
   req.session.userId = user._id.toString();
