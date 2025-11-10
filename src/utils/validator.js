@@ -174,7 +174,7 @@ export const questIdSchema = {
 export const registerSchema = {
   username: {
     in: ['body'],
-    optional: true,
+    notEmpty: { errorMessage: "'username' field is required" },
     isString: { errorMessage: "'username' field must be a string" },
     isLength: {
       options: { min: 3, max: 50 },

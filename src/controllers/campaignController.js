@@ -9,7 +9,7 @@ const SUCCESS_NO_CONTENT = 204;
 const campaignsRouter = Router();
 
 campaignsRouter.get('/', async (req, res) => {
-  const userId = req.session.userId;
+  const userId = req.user._id;
 
   const asDm = await Campaign.find({ dm: userId }).exec();
   const asPlayer = await Campaign.find({ players: userId }).exec();
@@ -21,7 +21,7 @@ campaignsRouter.get('/', async (req, res) => {
 });
 
 campaignsRouter.get('/:id', validate(campaignIdSchema), async (req, res) => {
-  const userId = req.session.userId;
+  const userId = req.user._id;
   const campaignId = req.params.id;
 
   let campaign = await Campaign.findOne({ _id: campaignId, dm: userId }).exec();
@@ -42,7 +42,7 @@ campaignsRouter.post('/', validate(campaignSchema), async (req, res) => {
   const campaign = await Campaign.create({
     title,
     description,
-    dm: req.session.userId,
+    dm: req.user._id,
     players: players || []
   });
 
@@ -52,7 +52,7 @@ campaignsRouter.post('/', validate(campaignSchema), async (req, res) => {
 campaignsRouter.delete('/:id', validate(campaignIdSchema), async (req, res) => {
   const result = await Campaign.findOneAndDelete({
     _id: req.params.id,
-    dm: req.session.userId
+    dm: req.user._id
   }).exec();
 
   if (!result) {

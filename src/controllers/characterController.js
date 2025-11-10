@@ -8,7 +8,7 @@ import Campaign from '../models/Campaign.js';
 const router = Router();
 
 router.get('/', async (req, res) => {
-  const characters = await Character.find({ player: req.session.userId })
+  const characters = await Character.find({ player: req.user._id })
     .populate('campaign', 'title')
     .exec();
   res.json(characters);
@@ -17,7 +17,7 @@ router.get('/', async (req, res) => {
 router.get('/:id', validate(characterIdSchema), async (req, res) => {
   const character = await Character.findOne({
     _id: req.params.id,
-    player: req.session.userId
+    player: req.user._id
   })
     .populate('campaign', 'title dm players')
     .exec();
@@ -37,10 +37,7 @@ router.post('/', validate(characterSchema), async (req, res) => {
     throw new HttpError(NOT_FOUND, 'Campaign not found');
   }
 
-  if (
-    String(campaign.dm) !== String(req.session.userId) &&
-    !campaign.players.includes(req.session.userId)
-  ) {
+  if (String(campaign.dm) !== String(req.user._id) && !campaign.players.includes(req.user._id)) {
     throw new HttpError(403, 'You must be a member of the campaign to create a character');
   }
 
@@ -49,7 +46,7 @@ router.post('/', validate(characterSchema), async (req, res) => {
     class: charClass,
     race,
     level,
-    player: req.session.userId,
+    player: req.user._id,
     campaign: campaignId
   });
 
@@ -61,7 +58,7 @@ router.put('/:id', validate(characterIdSchema), async (req, res) => {
   delete updates.player;
 
   const character = await Character.findOneAndUpdate(
-    { _id: req.params.id, player: req.session.userId },
+    { _id: req.params.id, player: req.user._id },
     updates,
     { new: true }
   ).populate('campaign', 'title');
@@ -76,7 +73,7 @@ router.put('/:id', validate(characterIdSchema), async (req, res) => {
 router.delete('/:id', validate(characterIdSchema), async (req, res) => {
   const result = await Character.findOneAndDelete({
     _id: req.params.id,
-    player: req.session.userId
+    player: req.user._id
   }).exec();
 
   if (!result) {

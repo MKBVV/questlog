@@ -1,10 +1,10 @@
-import express from 'express';
+import { Router } from 'express';
 import User from '../models/User.js';
-import { HttpError, BAD_REQUEST, UNAUTHORIZED, INTERNAL_SERVER_ERROR } from '../utils/HttpError.js';
+import { HttpError, BAD_REQUEST, UNAUTHORIZED } from '../utils/HttpError.js';
 import { registerSchema, loginSchema } from '../utils/validator.js';
 import { validate } from '../middleware/validateRequest.js';
 
-const router = express.Router();
+const router = Router();
 
 router.post('/register', validate(registerSchema), async (req, res) => {
   const { email, password, username, role } = req.body;
@@ -22,7 +22,11 @@ router.post('/register', validate(registerSchema), async (req, res) => {
     role: role || 'player'
   });
 
-  req.session.userId = user._id.toString();
+  // Store user info in session
+  req.session.user = {
+    id: user._id.toString(),
+    role: user.role
+  };
 
   res.status(201).json({
     message: 'User created successfully',
@@ -48,7 +52,11 @@ router.post('/login', validate(loginSchema), async (req, res) => {
     throw new HttpError(UNAUTHORIZED, 'Invalid credentials');
   }
 
-  req.session.userId = user._id.toString();
+  // Store user info in session
+  req.session.user = {
+    id: user._id.toString(),
+    role: user.role
+  };
 
   res.status(200).json({
     message: 'Login successful',
@@ -64,7 +72,7 @@ router.post('/login', validate(loginSchema), async (req, res) => {
 router.post('/logout', (req, res) => {
   req.session.destroy((err) => {
     if (err) {
-      throw new HttpError(INTERNAL_SERVER_ERROR, 'Could not log out');
+      console.error('Logout error:', err);
     }
     res.clearCookie('sessionId');
     res.status(200).json({ message: 'Logout successful' });
@@ -72,8 +80,8 @@ router.post('/logout', (req, res) => {
 });
 
 router.get('/me', async (req, res) => {
-  if (req.session && req.session.userId) {
-    const user = await User.findById(req.session.userId).select('-passwordHash');
+  if (req.session?.user?.id) {
+    const user = await User.findById(req.session.user.id).select('-passwordHash');
     if (user) {
       res.status(200).json({
         authenticated: true,

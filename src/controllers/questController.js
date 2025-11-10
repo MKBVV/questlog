@@ -30,7 +30,7 @@ router.post('/', validate(questSchema), async (req, res) => {
     throw new HttpError(NOT_FOUND, 'Campaign not found');
   }
 
-  if (String(campaign.dm) !== String(req.session.userId)) {
+  if (String(campaign.dm) !== String(req.user._id)) {
     throw new HttpError(FORBIDDEN, 'Only the DM can create quests');
   }
 
@@ -54,7 +54,7 @@ router.put('/:id', validate(questIdSchema), async (req, res) => {
   }
 
   const campaign = await Campaign.findById(quest.campaign);
-  if (String(campaign.dm) !== String(req.session.userId)) {
+  if (String(campaign.dm) !== String(req.user._id)) {
     throw new HttpError(FORBIDDEN, 'Only the DM can update quests');
   }
 
@@ -71,7 +71,7 @@ router.delete('/:id', validate(questIdSchema), async (req, res) => {
   }
 
   const campaign = await Campaign.findById(quest.campaign);
-  if (String(campaign.dm) !== String(req.session.userId)) {
+  if (String(campaign.dm) !== String(req.user._id)) {
     throw new HttpError(FORBIDDEN, 'Only the DM can delete quests');
   }
 
