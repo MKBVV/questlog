@@ -9,7 +9,8 @@ export const sessionMiddleware = () =>
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
-      client: mongoose.connection.getClient()
+      client: mongoose.connection.getClient(),
+      collectionName: 'sessions'
     }),
     cookie: {
       maxAge: 24 * 60 * 60 * 1000,
