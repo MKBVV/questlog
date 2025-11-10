@@ -57,7 +57,7 @@ mongoose.connect(process.env.MONGODB_URI).then(async () => {
 
   const quest = await Quest.create({
     title: 'Rescue the Merchant',
-    description: 'Find and rescure the Merchant from Goblins',
+    description: 'Find and rescue the Merchant from Goblins',
     status: 'active',
     campaign: campaign._id
   });
@@ -75,8 +75,31 @@ mongoose.connect(process.env.MONGODB_URI).then(async () => {
 
   console.log('Created character : ', character.name);
 
-  campaign.quests.push(quest._id);
+  // Create additional quest for the campaign
+  const quest2 = await Quest.create({
+    title: 'Explore the Ancient Ruins',
+    description: 'Investigate the mysterious ruins discovered near the village',
+    status: 'active',
+    campaign: campaign._id
+  });
+
+  console.log('Created quest : ', quest2.title);
+
+  // Create another character for the player
+  const character2 = await Character.create({
+    name: 'Thorgrim',
+    class: 'Fighter',
+    race: 'Dwarf',
+    level: 5,
+    player: player._id,
+    campaign: campaign._id
+  });
+
+  console.log('Created character : ', character2.name);
+
+  campaign.quests.push(quest._id, quest2._id);
   await campaign.save();
 
+  console.log('Seed data created successfully!');
   mongoose.connection.close();
 });
