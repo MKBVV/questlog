@@ -17,11 +17,10 @@ router.post('/register', validate(registerSchema), async (req, res) => {
   const passwordHash = await User.hashPassword(password);
   const user = await User.create({
     email,
-    username: username || email.split('@')[0], 
+    username: username || email.split('@')[0],
     passwordHash,
     role: 'player'
   });
-
 
   req.session.userId = user._id.toString();
 
@@ -36,22 +35,18 @@ router.post('/register', validate(registerSchema), async (req, res) => {
   });
 });
 
-
 router.post('/login', validate(loginSchema), async (req, res) => {
-  const { email, password } = req.body;
+  const { username, password } = req.body;
 
-
-  const user = await User.findOne({ email });
+  const user = await User.findOne({ username });
   if (!user) {
     throw new HttpError(UNAUTHORIZED, 'Invalid credentials');
   }
-
 
   const passwordCorrect = await user.verifyPassword(password);
   if (!passwordCorrect) {
     throw new HttpError(UNAUTHORIZED, 'Invalid credentials');
   }
-
 
   req.session.userId = user._id.toString();
 
@@ -66,17 +61,15 @@ router.post('/login', validate(loginSchema), async (req, res) => {
   });
 });
 
-
 router.post('/logout', (req, res) => {
   req.session.destroy((err) => {
     if (err) {
       throw new HttpError(INTERNAL_SERVER_ERROR, 'Could not log out');
     }
-    res.clearCookie('sessionId'); 
+    res.clearCookie('sessionId');
     res.status(200).json({ message: 'Logout successful' });
   });
 });
-
 
 router.get('/me', async (req, res) => {
   if (req.session && req.session.userId) {

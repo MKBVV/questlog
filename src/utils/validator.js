@@ -204,10 +204,10 @@ export const registerSchema = {
 };
 
 export const loginSchema = {
-  email: {
+  username: {
     in: ['body'],
-    notEmpty: { errorMessage: "'email' field is required" },
-    isEmail: { errorMessage: "'email' field must be a valid email address" }
+    notEmpty: { errorMessage: "'username' field is required" },
+    isString: { errorMessage: "'username' field must be a valid string" }
   },
   password: {
     in: ['body'],
