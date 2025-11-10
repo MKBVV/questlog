@@ -9,7 +9,7 @@ export const sessionMiddleware = () =>
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
-      client: mongoose.connection.getClient(),
+      mongoUrl: process.env.MONGODB_URI,
       collectionName: 'sessions'
     }),
     cookie: {
