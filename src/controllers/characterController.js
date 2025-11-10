@@ -1,22 +1,26 @@
 import { Router } from 'express';
 import Character from '../models/Character.js';
 import { validate } from '../middleware/validateRequest.js';
-import { characterIdSchema, characterSchema } from '../utils/validators.js';
+import { characterIdSchema, characterSchema } from '../utils/validator.js';
 import { HttpError, NOT_FOUND } from '../utils/HttpError.js';
-const SUCCESS_NO_CONTENT = 204;
+import Campaign from '../models/Campaign.js';
 
-const charactersRouter = Router();
+const router = Router();
 
-charactersRouter.get('/', async (req, res) => {
-  const characters = await Character.find({ player: req.session.userId }).exec();
+router.get('/', async (req, res) => {
+  const characters = await Character.find({ player: req.session.userId })
+    .populate('campaign', 'title')
+    .exec();
   res.json(characters);
 });
 
-charactersRouter.get('/:id', validate(characterIdSchema), async (req, res) => {
+router.get('/:id', validate(characterIdSchema), async (req, res) => {
   const character = await Character.findOne({
     _id: req.params.id,
     player: req.session.userId
-  }).exec();
+  })
+    .populate('campaign', 'title dm players')
+    .exec();
 
   if (!character) {
     throw new HttpError(NOT_FOUND, 'Could not find character');
@@ -25,8 +29,20 @@ charactersRouter.get('/:id', validate(characterIdSchema), async (req, res) => {
   res.json(character);
 });
 
-charactersRouter.post('/', validate(characterSchema), async (req, res) => {
-  const { name, class: charClass, race, level, campaign } = req.body;
+router.post('/', validate(characterSchema), async (req, res) => {
+  const { name, class: charClass, race, level, campaign: campaignId } = req.body;
+
+  const campaign = await Campaign.findById(campaignId);
+  if (!campaign) {
+    throw new HttpError(NOT_FOUND, 'Campaign not found');
+  }
+
+  if (
+    String(campaign.dm) !== String(req.session.userId) &&
+    !campaign.players.includes(req.session.userId)
+  ) {
+    throw new HttpError(403, 'You must be a member of the campaign to create a character');
+  }
 
   const character = await Character.create({
     name,
@@ -34,13 +50,30 @@ charactersRouter.post('/', validate(characterSchema), async (req, res) => {
     race,
     level,
     player: req.session.userId,
-    campaign
+    campaign: campaignId
   });
 
-  res.status(201).json(character);
+  res.status(201).json(await character.populate('campaign', 'title'));
 });
 
-charactersRouter.delete('/:id', validate(characterIdSchema), async (req, res) => {
+router.put('/:id', validate(characterIdSchema), async (req, res) => {
+  const updates = req.body;
+  delete updates.player;
+
+  const character = await Character.findOneAndUpdate(
+    { _id: req.params.id, player: req.session.userId },
+    updates,
+    { new: true }
+  ).populate('campaign', 'title');
+
+  if (!character) {
+    throw new HttpError(NOT_FOUND, 'Could not find character');
+  }
+
+  res.json(character);
+});
+
+router.delete('/:id', validate(characterIdSchema), async (req, res) => {
   const result = await Character.findOneAndDelete({
     _id: req.params.id,
     player: req.session.userId
@@ -50,7 +83,7 @@ charactersRouter.delete('/:id', validate(characterIdSchema), async (req, res) =>
     throw new HttpError(NOT_FOUND, 'Could not find character');
   }
 
-  res.status(SUCCESS_NO_CONTENT).end();
+  res.status(204).end();
 });
 
-export default charactersRouter;
+export default router;

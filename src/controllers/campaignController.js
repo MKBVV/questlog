@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import Campaign from '../models/Campaign.js';
 import { validate } from '../middleware/validateRequest.js';
-import { campaignIdSchema, campaignSchema } from '../utils/validators.js';
+import { campaignIdSchema, campaignSchema } from '../utils/validator.js';
 import { HttpError, NOT_FOUND } from '../utils/HttpError.js';
 
 const SUCCESS_NO_CONTENT = 204;

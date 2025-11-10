@@ -30,10 +30,30 @@ export const campaignSchema = {
   }
 };
 
+export const campaignIdSchema = {
+  id: {
+    in: ['params'],
+    custom: {
+      options: (value) => mongoose.Types.ObjectId.isValid(value),
+      errorMessage: "Campaign ID 'id' parameter must be a valid ObjectId"
+    }
+  }
+};
+
 export const characterSchema = {
   name: {
     in: ['body'],
-    notEmpty: { errorMessage: "'class' is required" },
+    notEmpty: { errorMessage: "'name' field is required" },
+    isString: { errorMessage: "'name' field value must be a string" },
+    isLength: {
+      options: { min: 2, max: 100 },
+      errorMessage: "'name' field value must be between 2 and 100 characters"
+    },
+    trim: true
+  },
+  class: {
+    in: ['body'],
+    notEmpty: { errorMessage: "'class' field is required" },
     isIn: {
       options: [
         [
@@ -51,12 +71,12 @@ export const characterSchema = {
           'Wizard'
         ]
       ],
-      errorMessage: "'class' must be a valid class"
+      errorMessage: "'class' field must be a valid class"
     }
   },
   race: {
     in: ['body'],
-    notEmpty: { errorMessage: "'race' is required" },
+    notEmpty: { errorMessage: "'race' field is required" },
     isIn: {
       options: [
         [
@@ -71,7 +91,7 @@ export const characterSchema = {
           'Tiefling'
         ]
       ],
-      errorMessage: "'race' must be a valid race"
+      errorMessage: "'race' field must be a valid race"
     }
   },
   level: {
@@ -79,15 +99,15 @@ export const characterSchema = {
     optional: true,
     isInt: {
       options: { min: 1, max: 20 },
-      errorMessage: "'level' must be between 1 and 20"
+      errorMessage: "'level' field must be between 1 and 20"
     }
   },
   campaign: {
     in: ['body'],
-    notEmpty: { errorMessage: "'campaign' is required" },
+    notEmpty: { errorMessage: "'campaign' field is required" },
     custom: {
       options: (value) => mongoose.Types.ObjectId.isValid(value),
-      errorMessage: "'campaign' must be a valid ObjectId"
+      errorMessage: "'campaign' field must be a valid ObjectId"
     }
   }
 };
@@ -97,7 +117,7 @@ export const characterIdSchema = {
     in: ['params'],
     custom: {
       options: (value) => mongoose.Types.ObjectId.isValid(value),
-      errorMessage: "'id' must be a valid ObjectId"
+      errorMessage: "Character ID 'id' parameter must be a valid ObjectId"
     }
   }
 };
@@ -105,21 +125,21 @@ export const characterIdSchema = {
 export const questSchema = {
   title: {
     in: ['body'],
-    notEmpty: { errorMessage: "'title' is required" },
-    isString: { errorMessage: "'title' must be a string" },
+    notEmpty: { errorMessage: "'title' field is required" },
+    isString: { errorMessage: "'title' field value must be a string" },
     isLength: {
       options: { min: 3, max: 100 },
-      errorMessage: "'title' must be between 3 and 100 characters"
+      errorMessage: "'title' field value must be between 3 and 100 characters"
     },
     trim: true
   },
   description: {
     in: ['body'],
     optional: true,
-    isString: { errorMessage: "'description' must be a string" },
+    isString: { errorMessage: "'description' field value must be a string" },
     isLength: {
       options: { max: 1000 },
-      errorMessage: "'description' can't exceed 1000 characters"
+      errorMessage: "'description' field value can't exceed 1000 characters"
     },
     trim: true
   },
@@ -128,15 +148,15 @@ export const questSchema = {
     optional: true,
     isIn: {
       options: [['active', 'completed']],
-      errorMessage: "'status' must be either 'active' or 'completed'"
+      errorMessage: "'status' field must be either 'active' or 'completed'"
     }
   },
   campaign: {
     in: ['body'],
-    notEmpty: { errorMessage: "'campaign' is required" },
+    notEmpty: { errorMessage: "'campaign' field is required" },
     custom: {
       options: (value) => mongoose.Types.ObjectId.isValid(value),
-      errorMessage: "'campaign' must be a valid ObjectId"
+      errorMessage: "'campaign' field must be a valid ObjectId"
     }
   }
 };
@@ -146,16 +166,26 @@ export const questIdSchema = {
     in: ['params'],
     custom: {
       options: (value) => mongoose.Types.ObjectId.isValid(value),
-      errorMessage: "'id' must be a valid ObjectId"
+      errorMessage: "Quest ID 'id' parameter must be a valid ObjectId"
     }
   }
 };
 
 export const registerSchema = {
+  username: {
+    in: ['body'],
+    optional: true,
+    isString: { errorMessage: "'username' field must be a string" },
+    isLength: {
+      options: { min: 3, max: 50 },
+      errorMessage: "'username' field must be between 3 and 50 characters"
+    },
+    trim: true
+  },
   email: {
     in: ['body'],
     notEmpty: { errorMessage: "'email' field is required" },
-    isEmail: { errorMessage: "'email' must be a valid email address" }
+    isEmail: { errorMessage: "'email' field must be a valid email address" }
   },
   password: {
     in: ['body'],
@@ -168,7 +198,7 @@ export const registerSchema = {
         minNumbers: 1
       },
       errorMessage:
-        "'password' must be 8 characters long, may not contain symbols, must have at least 1 uppercase character, and 1 number required."
+        "'password' field must be 8 characters long, contain at least one upper case character and one number"
     }
   }
 };
@@ -177,11 +207,11 @@ export const loginSchema = {
   email: {
     in: ['body'],
     notEmpty: { errorMessage: "'email' field is required" },
-    isEmail: { errorMessage: "'email' must be a valid email address" }
+    isEmail: { errorMessage: "'email' field must be a valid email address" }
   },
   password: {
     in: ['body'],
     notEmpty: { errorMessage: "'password' field is required" },
-    isString: { errorMessage: "'password' must be a string" }
+    isString: { errorMessage: "'password' field must be a valid string" }
   }
 };
