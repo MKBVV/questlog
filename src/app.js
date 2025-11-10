@@ -1,44 +1,47 @@
 import express from 'express';
-import dotenv from 'dotenv';
-import connectDB from './config/db.js';
-
-import User from './models/User.js';
-import Quest from './models/Quest.js';
-import Character from './models/Character.js';
-import Campaign from './models/Campaign.js';
-
-import { validate } from './middleware/validateRequest.js';
+import helmet from 'helmet';
 import { errorHandler, unknownEndpoint } from './middleware/errorHandlers.js';
 import { sessionMiddleware } from './middleware/session.js';
-import { requireAdmin, requireAuth } from './middleware/auth.js';
-import { HttpError } from './utils/HttpError.js';
+import { requireAuth, requireRole, requireAdmin } from './middleware/auth.js';
 
-dotenv.config();
-connectDB();
+// Import routers
+import authRouter from './controllers/authController.js';
+import userRouter from './controllers/userController.js';
+import questRouter from './controllers/questController.js';
+import campaignRouter from './controllers/campaignController.js';
+import characterRouter from './controllers/characterController.js';
 
-const app = express();
-app.set('trust proxy', 1);
-app.use(express.json());
+const createApp = () => {
+  const app = express();
 
-const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  // Remember, middleware functions are called in the order that they're encountered
 
-app.get('/users', async (req, res) => {
-  const users = await User.find();
-  res.json(users);
-});
+  // Trust first proxy (required for Render to properly handle HTTPS)
+  // https://expressjs.com/en/guide/behind-proxies.html
+  app.set('trust proxy', 1);
 
-app.get('/campaigns', async (req, res) => {
-  const campaigns = await Campaign.find().populate('dm players quests');
-  res.json(campaigns);
-});
+  // Middleware to parse JSON from request bodies
+  app.use(express.json());
 
-app.get('/quests', async (req, res) => {
-  const quests = await Quest.find().populate('campaign');
-  res.json(quests);
-});
+  // Security middleware
+  app.use(helmet());
 
-app.get('/characters', async (req, res) => {
-  const characters = await Character.find().populate('player campaign');
-  res.json(characters);
-});
+  // Session middleware
+  app.use(sessionMiddleware());
+
+  // Mount routes
+  app.use('/api/auth', authRouter);
+  app.use('/api/users', userRouter);
+  app.use('/api/quests', questRouter);
+  app.use('/api/campaigns', requireAuth, campaignRouter);
+  app.use('/api/characters', requireAuth, characterRouter);
+
+  // Important that this is at the end so that it only handles requests that did not match previous routes
+  app.use(unknownEndpoint);
+  // Important that this is at the end so that it handles errors from all routes
+  app.use(errorHandler);
+
+  return app;
+};
+
+export default createApp;

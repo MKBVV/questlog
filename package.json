@@ -5,8 +5,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node src/app.js",
-    "dev": "npx nodemon src/app.js",
+    "start": "node src/index.js",
+    "dev": "npx nodemon src/index.js",
+      "seed": "node src/utils/seed.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
@@ -23,6 +24,7 @@
     "express": "^5.1.0",
     "express-session": "^1.18.2",
     "express-validator": "^7.2.1",
+    "helmet": "^8.0.0",
     "mongoose": "^8.19.1"
   },
   "devDependencies": {
