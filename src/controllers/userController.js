@@ -34,4 +34,16 @@ router.put('/me', requireAuth, async (req, res) => {
   res.json(user);
 });
 
+router.delete('/me', requireAuth, async (req, res) => {
+  const result = await User.findByIdAndDelete(req.user._id).exec();
+
+  if (!result) {
+    throw new HttpError(NOT_FOUND, 'User not found');
+  }
+
+  req.session.destroy();
+
+  res.status(204).end();
+});
+
 export default router;
