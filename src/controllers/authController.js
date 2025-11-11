@@ -22,7 +22,6 @@ router.post('/register', validate(registerSchema), async (req, res) => {
     role: role || 'player'
   });
 
-  // Store user info in session
   req.session.user = {
     id: user._id.toString(),
     role: user.role
@@ -52,7 +51,6 @@ router.post('/login', validate(loginSchema), async (req, res) => {
     throw new HttpError(UNAUTHORIZED, 'Invalid credentials');
   }
 
-  // Store user info in session
   req.session.user = {
     id: user._id.toString(),
     role: user.role
