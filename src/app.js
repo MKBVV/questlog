@@ -39,7 +39,7 @@ const createApp = () => {
 
   // Public extra mile features
   app.use('/api/dnd', dndRouter); // D&D 5e reference endpoints
-  app.use('/api/dice', diceRouter); // Dice roller
+  app.use('/api/roll', diceRouter); // Dice roller
 
   app.use(unknownEndpoint);
   app.use(errorHandler);

@@ -20,7 +20,7 @@ afterAll(async () => {
 
 describe('Dice Roller API', () => {
   test('rolls a d20', async () => {
-    const res = await request(app).get('/api/dice/d20');
+    const res = await request(app).get('/api/roll/d20');
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('dieType', 'd20');
     expect(res.body).toHaveProperty('rolls');
@@ -29,7 +29,7 @@ describe('Dice Roller API', () => {
   });
 
   test('returns error for invalid die type', async () => {
-    const res = await request(app).get('/api/dice/roll?type=d99');
+    const res = await request(app).get('/api/roll/roll?type=d99');
     expect(res.status).toBe(400);
   });
 });
