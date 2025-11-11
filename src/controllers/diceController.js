@@ -6,8 +6,8 @@ const router = Router();
 
 const createDieEndpoint = (dieSize) => {
   return async (req, res) => {
-    const count = parseInt(req.query.count) || 1;
-    const result = rollDice(dieSize, count);
+    const diceAmount = parseInt(req.query.diceAmount) || 1;
+    const result = rollDice(dieSize, diceAmount);
     res.json(result);
   };
 };
@@ -21,7 +21,7 @@ router.get('/d20', createDieEndpoint(20));
 router.get('/d100', createDieEndpoint(100));
 
 router.get('/roll', async (req, res) => {
-  const { type, count } = req.query;
+  const { type, diceAmount } = req.query;
 
   if (!type) {
     throw new HttpError(BAD_REQUEST, 'Missing required parameter: type (e.g., d20)');
@@ -36,14 +36,14 @@ router.get('/roll', async (req, res) => {
   }
 
   const dieSize = parseInt(match[1]);
-  const diceCount = count ? parseInt(count) : 1;
+  const amount = diceAmount ? parseInt(diceAmount) : 1;
 
-  if (isNaN(diceCount) || diceCount < 1) {
-    throw new HttpError(BAD_REQUEST, 'Count must be a positive number');
+  if (isNaN(amount) || amount < 1) {
+    throw new HttpError(BAD_REQUEST, 'Dice amount must be a positive number');
   }
 
   try {
-    const result = rollDice(dieSize, diceCount);
+    const result = rollDice(dieSize, amount);
     res.json(result);
   } catch (error) {
     throw new HttpError(BAD_REQUEST, error.message);
