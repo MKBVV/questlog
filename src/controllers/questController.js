@@ -4,6 +4,7 @@ import Campaign from '../models/Campaign.js';
 import { validate } from '../middleware/validateRequest.js';
 import { questSchema, questIdSchema } from '../utils/validator.js';
 import { HttpError, NOT_FOUND, FORBIDDEN } from '../utils/HttpError.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -22,7 +23,7 @@ router.get('/:id', validate(questIdSchema), async (req, res) => {
   res.json(quest);
 });
 
-router.post('/', validate(questSchema), async (req, res) => {
+router.post('/', requireAuth, validate(questSchema), async (req, res) => {
   const { title, description, status, campaign: campaignId } = req.body;
 
   const campaign = await Campaign.findById(campaignId);
@@ -47,7 +48,7 @@ router.post('/', validate(questSchema), async (req, res) => {
   res.status(201).json(await quest.populate('campaign', 'title'));
 });
 
-router.put('/:id', validate(questIdSchema), async (req, res) => {
+router.put('/:id', requireAuth, validate(questIdSchema), async (req, res) => {
   const quest = await Quest.findById(req.params.id);
   if (!quest) {
     throw new HttpError(NOT_FOUND, 'Quest not found');
@@ -64,7 +65,8 @@ router.put('/:id', validate(questIdSchema), async (req, res) => {
   res.json(await quest.populate('campaign', 'title'));
 });
 
-router.delete('/:id', validate(questIdSchema), async (req, res) => {
+
+router.delete('/:id', requireAuth, validate(questIdSchema), async (req, res) => {
   const quest = await Quest.findById(req.params.id);
   if (!quest) {
     throw new HttpError(NOT_FOUND, 'Quest not found');

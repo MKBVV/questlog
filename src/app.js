@@ -1,4 +1,3 @@
-// Force NODE_ENV to 'test' if not set (for Jest + Supertest)
 if (!process.env.NODE_ENV) process.env.NODE_ENV = 'test';
 
 import express from 'express';
@@ -29,9 +28,12 @@ const createApp = () => {
   // Routes
   app.use('/api/auth', authRouter);
   app.use('/api/users', userRouter);
+
+  // Public read, protected write routes
+  app.use('/api/campaigns', campaignRouter);
+  app.use('/api/quests', questRouter);
+
   // Protected application routes
-  app.use('/api/quests', requireAuth, questRouter);
-  app.use('/api/campaigns', requireAuth, campaignRouter);
   app.use('/api/characters', requireAuth, characterRouter);
 
   // Public extra mile feature: D&D 5e reference endpoints
