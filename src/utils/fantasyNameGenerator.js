@@ -75,7 +75,7 @@ export const generateFantasyName = (race, gender = 'neutral') => {
 
   const requiresGender = ['human', 'elf', 'dwarf', 'halfling', 'gnome', 'highelf'];
   const options = requiresGender.includes(mappedRace)
-    ? { gender: selectedGender }
+    ? { gender: selectedGender, allowMultipleNames: true }
     : { allowMultipleNames: true };
 
   let generatedName = nameByRace(mappedRace, options);
@@ -97,8 +97,26 @@ export const generateMultipleNames = (race, gender = 'neutral', count = 5) => {
   }
 
   const names = [];
-  for (let i = 0; i < count; i++) {
-    names.push(generateFantasyName(race, gender));
+  const usedNames = new Set();
+  let attempts = 0;
+  const maxAttempts = count * 10;
+
+  while (names.length < count && attempts < maxAttempts) {
+    const name = generateFantasyName(race, gender);
+
+    if (!usedNames.has(name.fullName)) {
+      usedNames.add(name.fullName);
+      names.push(name);
+    }
+
+    attempts++;
+  }
+
+  if (names.length < count) {
+    const remaining = count - names.length;
+    for (let i = 0; i < remaining; i++) {
+      names.push(generateFantasyName(race, gender));
+    }
   }
 
   return names;
