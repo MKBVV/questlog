@@ -41,12 +41,15 @@ campaignsRouter.post('/', requireAuth, validate(campaignSchema), async (req, res
     players: players || []
   });
 
-  res.status(201).json(campaign);
+  res.status(201).json({
+    message: 'Campaign created successfully',
+    campaign
+  });
 });
 
 campaignsRouter.put('/:id', requireAuth, validate(campaignIdSchema), async (req, res) => {
   const updates = req.body;
-  delete updates.dm; 
+  delete updates.dm;
 
   const campaign = await Campaign.findOneAndUpdate(
     { _id: req.params.id, dm: req.user._id },
@@ -60,7 +63,10 @@ campaignsRouter.put('/:id', requireAuth, validate(campaignIdSchema), async (req,
     throw new HttpError(NOT_FOUND, 'Could not find campaign or you are not the DM');
   }
 
-  res.json(campaign);
+  res.json({
+    message: 'Campaign updated successfully',
+    campaign
+  });
 });
 
 campaignsRouter.delete('/:id', requireAuth, validate(campaignIdSchema), async (req, res) => {

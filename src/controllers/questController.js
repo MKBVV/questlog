@@ -45,7 +45,11 @@ router.post('/', requireAuth, validate(questSchema), async (req, res) => {
   campaign.quests.push(quest._id);
   await campaign.save();
 
-  res.status(201).json(await quest.populate('campaign', 'title'));
+  const populatedQuest = await quest.populate('campaign', 'title');
+  res.status(201).json({
+    message: 'Quest created successfully',
+    quest: populatedQuest
+  });
 });
 
 router.put('/:id', requireAuth, validate(questIdSchema), async (req, res) => {
@@ -62,9 +66,12 @@ router.put('/:id', requireAuth, validate(questIdSchema), async (req, res) => {
   Object.assign(quest, req.body);
   await quest.save();
 
-  res.json(await quest.populate('campaign', 'title'));
+  const populatedQuest = await quest.populate('campaign', 'title');
+  res.json({
+    message: 'Quest updated successfully',
+    quest: populatedQuest
+  });
 });
-
 
 router.delete('/:id', requireAuth, validate(questIdSchema), async (req, res) => {
   const quest = await Quest.findById(req.params.id);

@@ -31,7 +31,10 @@ router.put('/me', requireAuth, async (req, res) => {
     throw new HttpError(NOT_FOUND, 'User not found');
   }
 
-  res.json(user);
+  res.json({
+    message: 'User updated successfully',
+    user
+  });
 });
 
 router.delete('/me', requireAuth, async (req, res) => {

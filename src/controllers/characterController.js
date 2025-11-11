@@ -50,7 +50,11 @@ router.post('/', validate(characterSchema), async (req, res) => {
     campaign: campaignId
   });
 
-  res.status(201).json(await character.populate('campaign', 'title'));
+  const populatedCharacter = await character.populate('campaign', 'title');
+  res.status(201).json({
+    message: 'Character created successfully',
+    character: populatedCharacter
+  });
 });
 
 router.put('/:id', validate(characterIdSchema), async (req, res) => {
@@ -67,7 +71,10 @@ router.put('/:id', validate(characterIdSchema), async (req, res) => {
     throw new HttpError(NOT_FOUND, 'Could not find character');
   }
 
-  res.json(character);
+  res.json({
+    message: 'Character updated successfully',
+    character
+  });
 });
 
 router.delete('/:id', validate(characterIdSchema), async (req, res) => {
