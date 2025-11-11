@@ -134,4 +134,42 @@ describe('Characters API', () => {
 
     expect(res.status).toBe(400);
   }, 10000);
+
+  test('creates character with default level of 1 when not specified', async () => {
+    const agent = request.agent(app);
+    const unique = Date.now();
+
+    await agent.post('/api/auth/register').send({
+      email: `dm_${unique}@example.com`,
+      username: `dmuser_${unique}`,
+      password: 'Password123',
+      role: 'dm'
+    });
+
+    await agent.post('/api/auth/login').send({
+      username: `dmuser_${unique}`,
+      password: 'Password123'
+    });
+
+    const campaignRes = await agent.post('/api/campaigns').send({
+      title: 'Campaign Y',
+      description: 'Default level test'
+    });
+
+    const campaignId = campaignRes.body.campaign?._id || campaignRes.body.campaign?.id;
+    expect(campaignId).toBeDefined();
+
+    const res = await agent.post('/api/characters').send({
+      name: 'Novice Hero',
+      class: 'Wizard',
+      race: 'Elf',
+      campaign: campaignId
+      // level not specified, should default to 1
+    });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toHaveProperty('message', 'Character created successfully');
+    expect(res.body.character).toHaveProperty('name', 'Novice Hero');
+    expect(res.body.character).toHaveProperty('level', 1);
+  }, 10000);
 });
