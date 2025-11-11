@@ -36,6 +36,11 @@ describe('Auth API', () => {
     });
 
     expect(res.status).toBe(201);
+    expect(res.body).toHaveProperty('message', 'User created successfully');
+    expect(res.body.user).toHaveProperty('username', `user_${unique}`);
+    expect(res.body.user).toHaveProperty('email', `user_${unique}@example.com`);
+    expect(res.body.user).toHaveProperty('role', 'player');
+    expect(res.body.user).not.toHaveProperty('passwordHash');
   });
 
   test('rejects duplicate email', async () => {
@@ -58,6 +63,64 @@ describe('Auth API', () => {
     });
 
     expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error', 'Email already exists');
+  });
+
+  test('rejects invalid email format', async () => {
+    const agent = request.agent(app);
+    const unique = Date.now();
+
+    const res = await agent.post('/api/auth/register').send({
+      username: `testuser_${unique}`,
+      email: 'not-an-email',
+      password: 'Password123',
+      role: 'player'
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  test('rejects weak password without uppercase', async () => {
+    const agent = request.agent(app);
+    const unique = Date.now();
+
+    const res = await agent.post('/api/auth/register').send({
+      username: `testuser_${unique}`,
+      email: `test_${unique}@example.com`,
+      password: 'password123',
+      role: 'player'
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  test('rejects weak password without numbers', async () => {
+    const agent = request.agent(app);
+    const unique = Date.now();
+
+    const res = await agent.post('/api/auth/register').send({
+      username: `testuser_${unique}`,
+      email: `test_${unique}@example.com`,
+      password: 'PasswordOnly',
+      role: 'player'
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  test('rejects missing required fields', async () => {
+    const agent = request.agent(app);
+
+    const res = await agent.post('/api/auth/register').send({
+      email: 'test@example.com',
+      password: 'Password123'
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
   });
 
   test('logs in valid user', async () => {
@@ -80,6 +143,9 @@ describe('Auth API', () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('message', 'Login successful');
+    expect(res.body.user).toHaveProperty('username', username);
+    expect(res.body.user).toHaveProperty('email', email);
+    expect(res.body.user).not.toHaveProperty('passwordHash');
   });
 
   test('rejects invalid login', async () => {
@@ -91,6 +157,28 @@ describe('Auth API', () => {
     });
 
     expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty('error', 'Invalid credentials');
+  });
+
+  test('rejects login with wrong password', async () => {
+    const agent = request.agent(app);
+    const unique = Date.now();
+    const username = `realuser_${unique}`;
+
+    await agent.post('/api/auth/register').send({
+      username,
+      email: `realuser_${unique}@example.com`,
+      password: 'CorrectPassword123',
+      role: 'player'
+    });
+
+    const res = await agent.post('/api/auth/login').send({
+      username,
+      password: 'WrongPassword123'
+    });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty('error', 'Invalid credentials');
   });
 
   test('returns user info with session', async () => {
@@ -116,5 +204,7 @@ describe('Auth API', () => {
     const res = await agent.get('/api/auth/me');
     expect(res.status).toBe(200);
     expect(res.body.user).toHaveProperty('username', username);
+    expect(res.body.user).toHaveProperty('email', email);
+    expect(res.body.user).toHaveProperty('role', 'player');
   });
 });

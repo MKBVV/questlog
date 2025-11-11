@@ -48,7 +48,42 @@ describe('Campaigns API', () => {
     });
 
     expect(res.status).toBe(201);
-    expect(res.body.title).toBe('Test Campaign');
+    expect(res.body).toHaveProperty('message', 'Campaign created successfully');
+    expect(res.body.campaign).toHaveProperty('title', 'Test Campaign');
+    expect(res.body.campaign).toHaveProperty('description', 'Adventure campaign test');
+    expect(res.body.campaign).toHaveProperty('dm');
+  });
+
+  test('requires authentication to create campaign', async () => {
+    const res = await request(app).post('/api/campaigns').send({
+      title: 'Unauthorized Campaign',
+      description: 'Should fail'
+    });
+
+    expect(res.status).toBe(401);
+  });
+
+  test('rejects campaign with missing title', async () => {
+    const agent = request.agent(app);
+    const unique = Date.now();
+
+    await agent.post('/api/auth/register').send({
+      email: `dm_${unique}@example.com`,
+      username: `dmuser_${unique}`,
+      password: 'Password123',
+      role: 'dm'
+    });
+
+    await agent.post('/api/auth/login').send({
+      username: `dmuser_${unique}`,
+      password: 'Password123'
+    });
+
+    const res = await agent.post('/api/campaigns').send({
+      description: 'Missing title'
+    });
+
+    expect(res.status).toBe(400);
   });
 
   test('lists all campaigns', async () => {
@@ -74,5 +109,18 @@ describe('Campaigns API', () => {
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
     expect(res.body.length).toBeGreaterThanOrEqual(2);
+    expect(res.body.some((c) => c.title === 'Campaign A')).toBe(true);
+    expect(res.body.some((c) => c.title === 'Campaign B')).toBe(true);
+  });
+
+  test('returns 404 for non-existent campaign', async () => {
+    const validId = '507f1f77bcf86cd799439011';
+    const res = await request(app).get(`/api/campaigns/${validId}`);
+    expect(res.status).toBe(404);
+  });
+
+  test('returns 400 for invalid campaign ID format', async () => {
+    const res = await request(app).get('/api/campaigns/invalid-id-format');
+    expect(res.status).toBe(400);
   });
 });

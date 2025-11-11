@@ -47,7 +47,7 @@ describe('Characters API', () => {
       description: 'Sample campaign'
     });
 
-    const campaignId = campaignRes.body._id || campaignRes.body.id;
+    const campaignId = campaignRes.body.campaign?._id || campaignRes.body.campaign?.id;
     expect(campaignId).toBeDefined();
 
     const res = await agent.post('/api/characters').send({
@@ -59,6 +59,79 @@ describe('Characters API', () => {
     });
 
     expect(res.status).toBe(201);
-    expect(res.body.name).toBe('Hero');
+    expect(res.body).toHaveProperty('message', 'Character created successfully');
+    expect(res.body.character).toHaveProperty('name', 'Hero');
+    expect(res.body.character).toHaveProperty('class', 'Fighter');
+    expect(res.body.character).toHaveProperty('race', 'Human');
+    expect(res.body.character).toHaveProperty('level', 1);
+  }, 10000);
+
+  test('requires authentication to create character', async () => {
+    const res = await request(app).post('/api/characters').send({
+      name: 'Unauthorized Hero',
+      class: 'Rogue',
+      race: 'Elf',
+      level: 1,
+      campaign: '507f1f77bcf86cd799439011'
+    });
+
+    expect(res.status).toBe(401);
+  });
+
+  test('rejects character with non-existent campaign', async () => {
+    const agent = request.agent(app);
+    const unique = Date.now();
+
+    await agent.post('/api/auth/register').send({
+      email: `player_${unique}@example.com`,
+      username: `player_${unique}`,
+      password: 'Password123',
+      role: 'player'
+    });
+
+    await agent.post('/api/auth/login').send({
+      username: `player_${unique}`,
+      password: 'Password123'
+    });
+
+    const res = await agent.post('/api/characters').send({
+      name: 'Lost Hero',
+      class: 'Wizard',
+      race: 'Elf',
+      level: 1,
+      campaign: '507f1f77bcf86cd799439011'
+    });
+
+    expect(res.status).toBe(404);
+  }, 10000);
+
+  test('rejects character with missing required fields', async () => {
+    const agent = request.agent(app);
+    const unique = Date.now();
+
+    await agent.post('/api/auth/register').send({
+      email: `dm_${unique}@example.com`,
+      username: `dmuser_${unique}`,
+      password: 'Password123',
+      role: 'dm'
+    });
+
+    await agent.post('/api/auth/login').send({
+      username: `dmuser_${unique}`,
+      password: 'Password123'
+    });
+
+    const campaignRes = await agent.post('/api/campaigns').send({
+      title: 'Test Campaign'
+    });
+
+    const campaignId = campaignRes.body.campaign?._id || campaignRes.body.campaign?.id;
+
+    const res = await agent.post('/api/characters').send({
+      name: 'Incomplete Hero',
+      campaign: campaignId
+    });
+
+    expect(res.status).toBe(400);
   }, 10000);
 });

@@ -6,9 +6,18 @@ const router = Router();
 
 const createDieEndpoint = (dieSize) => {
   return async (req, res) => {
-    const diceAmount = parseInt(req.query.diceAmount) || 1;
-    const result = rollDice(dieSize, diceAmount);
-    res.json(result);
+    const diceAmount = req.query.diceAmount ? parseInt(req.query.diceAmount) : 1;
+
+    if (isNaN(diceAmount) || diceAmount < 1) {
+      throw new HttpError(BAD_REQUEST, 'Dice amount must be a positive number');
+    }
+
+    try {
+      const result = rollDice(dieSize, diceAmount);
+      res.json(result);
+    } catch (error) {
+      throw new HttpError(BAD_REQUEST, error.message);
+    }
   };
 };
 

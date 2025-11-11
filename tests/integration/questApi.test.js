@@ -43,7 +43,7 @@ describe('Quests API', () => {
     });
 
     const c = await agent.post('/api/campaigns').send({ title: 'Test Campaign' });
-    const campaignId = c.body._id || c.body.id;
+    const campaignId = c.body.campaign?._id || c.body.campaign?.id;
     expect(campaignId).toBeDefined();
 
     const res = await agent.post('/api/quests').send({
@@ -54,6 +54,10 @@ describe('Quests API', () => {
     });
 
     expect(res.status).toBe(201);
+    expect(res.body).toHaveProperty('message', 'Quest created successfully');
+    expect(res.body.quest).toHaveProperty('title', 'Find Treasure');
+    expect(res.body.quest).toHaveProperty('description', 'Retrieve the lost gem');
+    expect(res.body.quest).toHaveProperty('status', 'active');
   }, 10000);
 
   test('player cannot create quest', async () => {
@@ -74,7 +78,7 @@ describe('Quests API', () => {
     });
 
     const c = await dmAgent.post('/api/campaigns').send({ title: 'QuestWorld' });
-    const campaignId = c.body._id || c.body.id;
+    const campaignId = c.body.campaign?._id || c.body.campaign?.id;
     expect(campaignId).toBeDefined();
 
     await playerAgent.post('/api/auth/register').send({
@@ -96,5 +100,52 @@ describe('Quests API', () => {
     });
 
     expect(res.status).toBe(403);
+    expect(res.body).toHaveProperty('error', 'Only the DM can create quests');
   }, 10000);
+
+  test('requires authentication to create quest', async () => {
+    const res = await request(app).post('/api/quests').send({
+      title: 'Unauthorized Quest',
+      description: 'Should fail',
+      campaign: '507f1f77bcf86cd799439011'
+    });
+
+    expect(res.status).toBe(401);
+  });
+
+  test('rejects quest with non-existent campaign', async () => {
+    const agent = request.agent(app);
+    const unique = Date.now();
+
+    await agent.post('/api/auth/register').send({
+      username: `dm_${unique}`,
+      email: `dm_${unique}@example.com`,
+      password: 'Password123',
+      role: 'dm'
+    });
+
+    await agent.post('/api/auth/login').send({
+      username: `dm_${unique}`,
+      password: 'Password123'
+    });
+
+    const res = await agent.post('/api/quests').send({
+      title: 'Lost Quest',
+      description: 'No campaign',
+      campaign: '507f1f77bcf86cd799439011'
+    });
+
+    expect(res.status).toBe(404);
+    expect(res.body).toHaveProperty('error', 'Campaign not found');
+  }, 10000);
+
+  test('returns 404 for non-existent quest', async () => {
+    const res = await request(app).get('/api/quests/507f1f77bcf86cd799439011');
+    expect(res.status).toBe(404);
+  });
+
+  test('returns 400 for invalid quest ID format', async () => {
+    const res = await request(app).get('/api/quests/invalid-quest-id');
+    expect(res.status).toBe(400);
+  });
 });
