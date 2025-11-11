@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { RACES, CLASSES } from '../utils/constants.js';
 
 const characterSchema = new mongoose.Schema(
   {
@@ -9,35 +10,12 @@ const characterSchema = new mongoose.Schema(
     },
     class: {
       type: String,
-      enum: [
-        'Barbarian',
-        'Bard',
-        'Cleric',
-        'Druid',
-        'Fighter',
-        'Monk',
-        'Paladin',
-        'Ranger',
-        'Rogue',
-        'Sorcerer',
-        'Warlock',
-        'Wizard'
-      ],
+      enum: CLASSES,
       required: [true, 'Class is required']
     },
     race: {
       type: String,
-      enum: [
-        'Human',
-        'Elf',
-        'Dwarf',
-        'Halfling',
-        'Dragonborn',
-        'Gnome',
-        'Half-Elf',
-        'Half-Orc',
-        'Tiefling'
-      ],
+      enum: RACES,
       required: [true, 'Race is required']
     },
     level: {

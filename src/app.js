@@ -14,6 +14,7 @@ import campaignRouter from './controllers/campaignController.js';
 import characterRouter from './controllers/characterController.js';
 import dndRouter from './controllers/dndController.js';
 import diceRouter from './controllers/diceController.js';
+import nameGeneratorRouter from './controllers/nameGeneratorController.js';
 
 const createApp = () => {
   const app = express();
@@ -40,6 +41,7 @@ const createApp = () => {
   // Public extra mile features
   app.use('/api/dnd', dndRouter); // D&D 5e reference endpoints
   app.use('/api/roll', diceRouter); // Dice roller
+  app.use('/api/names', nameGeneratorRouter); // Fantasy name generator
 
   app.use(unknownEndpoint);
   app.use(errorHandler);

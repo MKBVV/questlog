@@ -1,4 +1,5 @@
 import mongoose, { mongo } from 'mongoose';
+import { RACES, CLASSES } from './constants.js';
 
 export const campaignSchema = {
   title: {
@@ -55,22 +56,7 @@ export const characterSchema = {
     in: ['body'],
     notEmpty: { errorMessage: "'class' field is required" },
     isIn: {
-      options: [
-        [
-          'Barbarian',
-          'Bard',
-          'Cleric',
-          'Druid',
-          'Fighter',
-          'Monk',
-          'Paladin',
-          'Ranger',
-          'Rogue',
-          'Sorcerer',
-          'Warlock',
-          'Wizard'
-        ]
-      ],
+      options: [CLASSES],
       errorMessage: "'class' field must be a valid class"
     }
   },
@@ -78,19 +64,7 @@ export const characterSchema = {
     in: ['body'],
     notEmpty: { errorMessage: "'race' field is required" },
     isIn: {
-      options: [
-        [
-          'Human',
-          'Elf',
-          'Dwarf',
-          'Halfling',
-          'Dragonborn',
-          'Gnome',
-          'Half-Elf',
-          'Half-Orc',
-          'Tiefling'
-        ]
-      ],
+      options: [RACES],
       errorMessage: "'race' field must be a valid race"
     }
   },
