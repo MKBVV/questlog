@@ -13,6 +13,7 @@ import questRouter from './controllers/questController.js';
 import campaignRouter from './controllers/campaignController.js';
 import characterRouter from './controllers/characterController.js';
 import dndRouter from './controllers/dndController.js';
+import diceRouter from './controllers/diceController.js';
 
 const createApp = () => {
   const app = express();
@@ -36,8 +37,9 @@ const createApp = () => {
   // Protected application routes
   app.use('/api/characters', requireAuth, characterRouter);
 
-  // Public extra mile feature: D&D 5e reference endpoints
-  app.use('/api/dnd', dndRouter);
+  // Public extra mile features
+  app.use('/api/dnd', dndRouter); // D&D 5e reference endpoints
+  app.use('/api/dice', diceRouter); // Dice roller
 
   app.use(unknownEndpoint);
   app.use(errorHandler);
