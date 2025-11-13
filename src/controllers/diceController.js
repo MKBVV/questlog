@@ -1,9 +1,11 @@
+//handles dice rolling functionality for dnd gameplay
 import { Router } from 'express';
 import { rollDice } from '../utils/diceRoller.js';
 import { HttpError, BAD_REQUEST } from '../utils/HttpError.js';
 
 const router = Router();
 
+//creates endpoint handler for specific die size
 const createDieEndpoint = (dieSize) => {
   return async (req, res) => {
     const diceAmount = req.query.diceAmount ? parseInt(req.query.diceAmount) : 1;
@@ -21,6 +23,7 @@ const createDieEndpoint = (dieSize) => {
   };
 };
 
+//individual endpoints for each die type
 router.get('/d4', createDieEndpoint(4));
 router.get('/d6', createDieEndpoint(6));
 router.get('/d8', createDieEndpoint(8));
@@ -29,6 +32,7 @@ router.get('/d12', createDieEndpoint(12));
 router.get('/d20', createDieEndpoint(20));
 router.get('/d100', createDieEndpoint(100));
 
+//generic roll endpoint accepts any die type as query param
 router.get('/roll', async (req, res) => {
   const { type, diceAmount } = req.query;
 
@@ -36,6 +40,7 @@ router.get('/roll', async (req, res) => {
     throw new HttpError(BAD_REQUEST, 'Missing required parameter: type (e.g., d20)');
   }
 
+  //regex extracts number from die type string like d20
   const match = type.match(/^d(\d+)$/i);
   if (!match) {
     throw new HttpError(

@@ -1,3 +1,4 @@
+//handles fantasy name generation for dnd characters
 import { Router } from 'express';
 import {
   generateFantasyName,
@@ -8,6 +9,7 @@ import { HttpError, BAD_REQUEST } from '../utils/HttpError.js';
 
 const router = Router();
 
+//generate single fantasy name
 router.get('/generate', async (req, res) => {
   const { race, gender = 'neutral' } = req.query;
 
@@ -27,6 +29,7 @@ router.get('/generate', async (req, res) => {
   }
 });
 
+//generate multiple fantasy names at once
 router.get('/generate/multiple', async (req, res) => {
   const { race, gender = 'neutral', count = '5' } = req.query;
 
@@ -52,6 +55,7 @@ router.get('/generate/multiple', async (req, res) => {
   }
 });
 
+//get list of all available races for name generation
 router.get('/races', async (_req, res) => {
   const races = getAvailableRaces();
   res.json({

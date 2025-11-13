@@ -1,3 +1,4 @@
+//handles all campaign crud operations for managing game campaigns
 import { Router } from 'express';
 import Campaign from '../models/Campaign.js';
 import { validate } from '../middleware/validateRequest.js';
@@ -9,7 +10,9 @@ const SUCCESS_NO_CONTENT = 204;
 
 const campaignsRouter = Router();
 
+//get all campaigns with populated dm and player details
 campaignsRouter.get('/', async (req, res) => {
+  //populate replaces id references with actual user data
   const campaigns = await Campaign.find()
     .populate('dm', 'username email')
     .populate('players', 'username email')
@@ -18,6 +21,7 @@ campaignsRouter.get('/', async (req, res) => {
   res.json(campaigns);
 });
 
+//get single campaign by id
 campaignsRouter.get('/:id', validate(campaignIdSchema), async (req, res) => {
   const campaign = await Campaign.findById(req.params.id)
     .populate('dm', 'username email')
@@ -31,6 +35,7 @@ campaignsRouter.get('/:id', validate(campaignIdSchema), async (req, res) => {
   res.json(campaign);
 });
 
+//create new campaign with authenticated user as dm
 campaignsRouter.post('/', requireAuth, validate(campaignSchema), async (req, res) => {
   const { title, description, players } = req.body;
 
@@ -47,10 +52,13 @@ campaignsRouter.post('/', requireAuth, validate(campaignSchema), async (req, res
   });
 });
 
+//update campaign but only if user is the dm
 campaignsRouter.put('/:id', requireAuth, validate(campaignIdSchema), async (req, res) => {
   const updates = req.body;
+  //prevent changing the dm field
   delete updates.dm;
 
+  //findOneAndUpdate with dm check ensures only dm can update
   const campaign = await Campaign.findOneAndUpdate(
     { _id: req.params.id, dm: req.user._id },
     updates,
@@ -69,6 +77,7 @@ campaignsRouter.put('/:id', requireAuth, validate(campaignIdSchema), async (req,
   });
 });
 
+//delete campaign but only if user is the dm
 campaignsRouter.delete('/:id', requireAuth, validate(campaignIdSchema), async (req, res) => {
   const result = await Campaign.findOneAndDelete({
     _id: req.params.id,
