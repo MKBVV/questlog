@@ -1,3 +1,5 @@
+//main express application configuration and routing setup
+//sets default environment to test if not specified
 if (!process.env.NODE_ENV) process.env.NODE_ENV = 'test';
 
 import express from 'express';
@@ -6,7 +8,7 @@ import { errorHandler, unknownEndpoint } from './middleware/errorHandlers.js';
 import { sessionMiddleware } from './middleware/session.js';
 import { requireAuth } from './middleware/auth.js';
 
-// Routers
+//import all route controllers
 import authRouter from './controllers/authController.js';
 import userRouter from './controllers/userController.js';
 import questRouter from './controllers/questController.js';
@@ -16,33 +18,37 @@ import dndRouter from './controllers/dndController.js';
 import diceRouter from './controllers/diceController.js';
 import nameGeneratorRouter from './controllers/nameGeneratorController.js';
 
+//creates and configures express app
 const createApp = () => {
   const app = express();
 
+  //trust proxy allows app to work behind reverse proxy on render
   app.set('trust proxy', 1);
 
+  //middleware for parsing json and security headers
   app.use(express.json());
   app.use(helmet());
 
-  // shared session instance
+  //session middleware for user authentication
   app.use(sessionMiddleware);
 
-  // Routes
+  //authentication and user management routes
   app.use('/api/auth', authRouter);
   app.use('/api/users', userRouter);
 
-  // Public read, protected write routes
+  //campaign and quest routes are public read but protected write
   app.use('/api/campaigns', campaignRouter);
   app.use('/api/quests', questRouter);
 
-  // Protected application routes
+  //character routes require authentication for all operations
   app.use('/api/characters', requireAuth, characterRouter);
 
-  // Public extra mile features
-  app.use('/api/dnd', dndRouter); // D&D 5e reference endpoints
-  app.use('/api/roll', diceRouter); // Dice roller
-  app.use('/api/names', nameGeneratorRouter); // Fantasy name generator
+  //public utility routes for dnd features
+  app.use('/api/dnd', dndRouter);
+  app.use('/api/roll', diceRouter);
+  app.use('/api/names', nameGeneratorRouter);
 
+  //error handling middleware must be last
   app.use(unknownEndpoint);
   app.use(errorHandler);
 
