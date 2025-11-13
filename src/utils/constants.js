@@ -1,3 +1,5 @@
+//defines constant arrays for valid dnd races classes and genders
+//used for validation in character creation and name generation
 export const RACES = [
   'Human',
   'Elf',
@@ -25,5 +27,5 @@ export const CLASSES = [
   'Wizard'
 ];
 
-// Gender options
+//gender options for character and name generation
 export const GENDERS = ['male', 'female', 'neutral'];

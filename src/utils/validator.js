@@ -1,6 +1,9 @@
+//validation schemas for express validator middleware
+//defines validation rules for all api endpoints
 import mongoose, { mongo } from 'mongoose';
 import { RACES, CLASSES } from './constants.js';
 
+//validation schema for campaign creation and updates
 export const campaignSchema = {
   title: {
     in: ['body'],
@@ -31,6 +34,7 @@ export const campaignSchema = {
   }
 };
 
+//validation schema for campaign id in url params
 export const campaignIdSchema = {
   id: {
     in: ['params'],
@@ -41,6 +45,7 @@ export const campaignIdSchema = {
   }
 };
 
+//validation schema for character creation
 export const characterSchema = {
   name: {
     in: ['body'],
@@ -86,6 +91,7 @@ export const characterSchema = {
   }
 };
 
+//validation schema for character id in url params
 export const characterIdSchema = {
   id: {
     in: ['params'],
@@ -96,6 +102,7 @@ export const characterIdSchema = {
   }
 };
 
+//validation schema for quest creation and updates
 export const questSchema = {
   title: {
     in: ['body'],
@@ -135,6 +142,7 @@ export const questSchema = {
   }
 };
 
+//validation schema for quest id in url params
 export const questIdSchema = {
   id: {
     in: ['params'],
@@ -145,6 +153,7 @@ export const questIdSchema = {
   }
 };
 
+//validation schema for user registration
 export const registerSchema = {
   username: {
     in: ['body'],
@@ -177,6 +186,7 @@ export const registerSchema = {
   }
 };
 
+//validation schema for user login
 export const loginSchema = {
   username: {
     in: ['body'],
