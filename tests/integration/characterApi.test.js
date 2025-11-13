@@ -1,3 +1,4 @@
+//integration tests for character endpoints
 process.env.NODE_ENV = 'test';
 import dotenv from 'dotenv';
 dotenv.config({ path: '.env.test' });
@@ -18,6 +19,7 @@ afterAll(async () => {
   await mongoose.connection.close();
 }, 10000);
 
+//clear all collections after each test
 afterEach(async () => {
   const collections = mongoose.connection.collections;
   for (const key in collections) {
@@ -26,6 +28,7 @@ afterEach(async () => {
 });
 
 describe('Characters API', () => {
+  //test creating character with valid data
   test('creates a character successfully', async () => {
     const agent = request.agent(app);
     const unique = Date.now();
@@ -66,6 +69,7 @@ describe('Characters API', () => {
     expect(res.body.character).toHaveProperty('level', 1);
   }, 10000);
 
+  //test authentication is required
   test('requires authentication to create character', async () => {
     const res = await request(app).post('/api/characters').send({
       name: 'Unauthorized Hero',
@@ -78,6 +82,7 @@ describe('Characters API', () => {
     expect(res.status).toBe(401);
   });
 
+  //test character requires valid campaign
   test('rejects character with non-existent campaign', async () => {
     const agent = request.agent(app);
     const unique = Date.now();
@@ -105,6 +110,7 @@ describe('Characters API', () => {
     expect(res.status).toBe(404);
   }, 10000);
 
+  //test validation rejects missing required fields
   test('rejects character with missing required fields', async () => {
     const agent = request.agent(app);
     const unique = Date.now();
@@ -135,6 +141,7 @@ describe('Characters API', () => {
     expect(res.status).toBe(400);
   }, 10000);
 
+  //test default level is 1 when not specified
   test('creates character with default level of 1 when not specified', async () => {
     const agent = request.agent(app);
     const unique = Date.now();
@@ -164,7 +171,7 @@ describe('Characters API', () => {
       class: 'Wizard',
       race: 'Elf',
       campaign: campaignId
-      // level not specified, should default to 1
+      //level not specified should default to 1
     });
 
     expect(res.status).toBe(201);

@@ -1,3 +1,4 @@
+//integration tests for dnd 5e api endpoints
 process.env.NODE_ENV = 'test';
 import dotenv from 'dotenv';
 dotenv.config({ path: '.env.test' });
@@ -21,10 +22,12 @@ afterAll(async () => {
 
 let originalAxios;
 
+//axios calls to dnd api with fake data
 beforeEach(async () => {
   const axiosModule = await import('axios');
   originalAxios = axiosModule.default;
 
+  //axios get method to return fake dnd api data
   axiosModule.default.get = jest.fn((url) => {
     if (url.endsWith('/api/spells')) {
       return Promise.resolve({
@@ -79,9 +82,12 @@ beforeEach(async () => {
 });
 
 describe('D&D 5e Public API Proxy', () => {
+  //test fetching spell list from dnd api
   test('lists spells', async () => {
     const res = await request(app).get('/api/dnd/spells');
+    //make sure it returns successful status code
     expect(res.status).toBe(200);
+    //check spell count and spells array exist
     expect(res.body.count).toBe(2);
     expect(Array.isArray(res.body.spells)).toBe(true);
   });

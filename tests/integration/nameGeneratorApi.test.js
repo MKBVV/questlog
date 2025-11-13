@@ -1,3 +1,4 @@
+//integration tests for fantasy name generator endpoints
 process.env.NODE_ENV = 'test';
 import dotenv from 'dotenv';
 dotenv.config({ path: '.env.test' });
@@ -12,6 +13,7 @@ beforeAll(() => {
 });
 
 describe('Fantasy Name Generator API', () => {
+  //test name generation for specific race and gender
   test('generates a name for Elf with male gender', async () => {
     const res = await request(app).get('/api/names/generate?race=Elf&gender=male');
 
@@ -24,6 +26,7 @@ describe('Fantasy Name Generator API', () => {
     expect(res.body.firstName).toBeTruthy();
   });
 
+  //test name generation with different gender
   test('generates a name for Human with female gender', async () => {
     const res = await request(app).get('/api/names/generate?race=Human&gender=female');
 
@@ -34,6 +37,7 @@ describe('Fantasy Name Generator API', () => {
     expect(res.body).toHaveProperty('fullName');
   });
 
+  //test neutral gender randomly picks male or female
   test('generates a name with neutral gender (randomly picks male or female)', async () => {
     const res = await request(app).get('/api/names/generate?race=Dwarf&gender=neutral');
 
@@ -44,6 +48,7 @@ describe('Fantasy Name Generator API', () => {
     expect(res.body).toHaveProperty('fullName');
   });
 
+  //test default gender is neutral
   test('generates a name without gender parameter (defaults to neutral)', async () => {
     const res = await request(app).get('/api/names/generate?race=Halfling');
 
@@ -53,6 +58,7 @@ describe('Fantasy Name Generator API', () => {
     expect(res.body).toHaveProperty('fullName');
   });
 
+  //test all supported races work correctly
   test('generates names for all supported races', async () => {
     const races = [
       'Human',
@@ -82,6 +88,7 @@ describe('Fantasy Name Generator API', () => {
     }
   });
 
+  //test missing race parameter returns error
   test('returns error for missing race parameter', async () => {
     const res = await request(app).get('/api/names/generate');
 
@@ -89,6 +96,7 @@ describe('Fantasy Name Generator API', () => {
     expect(res.body).toHaveProperty('error', 'Race parameter is required');
   });
 
+  //test invalid race returns error
   test('returns error for invalid race', async () => {
     const res = await request(app).get('/api/names/generate?race=InvalidRace&gender=male');
 
@@ -96,6 +104,7 @@ describe('Fantasy Name Generator API', () => {
     expect(res.body).toHaveProperty('error');
   });
 
+  //test multiple names generation with specific count
   test('generates multiple names', async () => {
     const res = await request(app).get(
       '/api/names/generate/multiple?race=Elf&gender=female&count=3'
@@ -115,6 +124,7 @@ describe('Fantasy Name Generator API', () => {
     });
   });
 
+  //test default count is 5
   test('generates multiple names with default count of 5', async () => {
     const res = await request(app).get('/api/names/generate/multiple?race=Human&gender=male');
 
@@ -123,6 +133,7 @@ describe('Fantasy Name Generator API', () => {
     expect(res.body.names.length).toBe(5);
   });
 
+  //test count over 20 returns error
   test('returns error for count over 20', async () => {
     const res = await request(app).get('/api/names/generate/multiple?race=Dwarf&count=25');
 
@@ -130,6 +141,7 @@ describe('Fantasy Name Generator API', () => {
     expect(res.body).toHaveProperty('error');
   });
 
+  //test count less than 1 returns error
   test('returns error for count less than 1', async () => {
     const res = await request(app).get('/api/names/generate/multiple?race=Gnome&count=0');
 
@@ -137,6 +149,7 @@ describe('Fantasy Name Generator API', () => {
     expect(res.body).toHaveProperty('error');
   });
 
+  //test races endpoint returns all available races
   test('lists all available races', async () => {
     const res = await request(app).get('/api/names/races');
 

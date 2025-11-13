@@ -1,3 +1,4 @@
+//integration tests for quest endpoints
 process.env.NODE_ENV = 'test';
 import dotenv from 'dotenv';
 dotenv.config({ path: '.env.test' });
@@ -21,11 +22,13 @@ afterAll(async () => {
   await mongoose.connection.close();
 }, 10000);
 
+//clear all quest campaign and user data after each test
 afterEach(async () => {
   await Promise.all([Quest.deleteMany({}), Campaign.deleteMany({}), User.deleteMany({})]);
 });
 
 describe('Quests API', () => {
+  //test dm can create quest
   test('DM can create quest', async () => {
     const agent = request.agent(app);
     const unique = Date.now();
@@ -60,6 +63,7 @@ describe('Quests API', () => {
     expect(res.body.quest).toHaveProperty('status', 'active');
   }, 10000);
 
+  //test only dm can create quests not players
   test('player cannot create quest', async () => {
     const dmAgent = request.agent(app);
     const playerAgent = request.agent(app);
@@ -103,6 +107,7 @@ describe('Quests API', () => {
     expect(res.body).toHaveProperty('error', 'Only the DM can create quests');
   }, 10000);
 
+  //test authentication is required
   test('requires authentication to create quest', async () => {
     const res = await request(app).post('/api/quests').send({
       title: 'Unauthorized Quest',
@@ -113,6 +118,7 @@ describe('Quests API', () => {
     expect(res.status).toBe(401);
   });
 
+  //test quest requires valid campaign
   test('rejects quest with non-existent campaign', async () => {
     const agent = request.agent(app);
     const unique = Date.now();
@@ -139,11 +145,13 @@ describe('Quests API', () => {
     expect(res.body).toHaveProperty('error', 'Campaign not found');
   }, 10000);
 
+  //test 404 for nonexistent quest
   test('returns 404 for non-existent quest', async () => {
     const res = await request(app).get('/api/quests/507f1f77bcf86cd799439011');
     expect(res.status).toBe(404);
   });
 
+  //test validation rejects invalid objectid format
   test('returns 400 for invalid quest ID format', async () => {
     const res = await request(app).get('/api/quests/invalid-quest-id');
     expect(res.status).toBe(400);
