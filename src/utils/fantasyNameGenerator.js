@@ -74,17 +74,22 @@ export const generateFantasyName = (race, gender = 'neutral') => {
   const mappedRace = raceMapping[race];
 
   const requiresGender = ['human', 'elf', 'dwarf', 'halfling', 'gnome', 'highelf'];
-  const options = requiresGender.includes(mappedRace)
-    ? { gender: selectedGender, allowMultipleNames: true }
-    : { allowMultipleNames: true };
 
-  let generatedName = nameByRace(mappedRace, options);
+  const firstNameOptions = requiresGender.includes(mappedRace) ? { gender: selectedGender } : {};
+  const firstName = nameByRace(mappedRace, firstNameOptions);
 
-  if (typeof generatedName !== 'string') {
-    generatedName = String(generatedName);
-  }
+  const lastNameOptions = requiresGender.includes(mappedRace)
+    ? { gender: selectedGender, surname: true }
+    : { surname: true };
+  const lastName = nameByRace(mappedRace, lastNameOptions);
 
-  return parseName(generatedName);
+  const fullName = `${firstName} ${lastName}`;
+
+  return {
+    firstName: String(firstName),
+    lastName: String(lastName),
+    fullName: fullName
+  };
 };
 
 export const getAvailableRaces = () => {
