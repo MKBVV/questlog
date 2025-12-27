@@ -71,15 +71,13 @@ router.post('/', requireAuth, validate(characterSchema), async (req, res) => {
     throw new HttpError(403, 'You can only create your own characters');
   }
 
-  // auto-add target player to campaign if not already in it
-  if (!campaignPlayers.includes(targetIdStr)) {
-    console.log(`Adding player ${targetIdStr} to campaign ${campaignId}`);
-    campaign.players.push(targetPlayerId);
-    await campaign.save();
-    console.log(`Campaign players after save:`, campaign.players);
-  } else {
-    console.log(`Player ${targetIdStr} already in campaign`);
-  }
+  // auto-add target player to campaign using atomic $addToSet operator
+  // $addToSet prevents duplicates and is more reliable than manual push
+  await Campaign.findByIdAndUpdate(
+    campaignId,
+    { $addToSet: { players: targetPlayerId } },
+    { new: true }
+  );
 
   const character = await Character.create({
     name,
