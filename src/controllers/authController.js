@@ -49,11 +49,11 @@ router.post('/login', validate(loginSchema), async (req, res) => {
 
   //find user by username
   const user = await User.findOne({ username });
-  if (!user) {
+  if (!user || !user.passwordHash) {
     throw new HttpError(UNAUTHORIZED, 'Invalid credentials');
   }
 
-  //verify password matches stored hash
+  //verify password matches stored hash; guard undefined hash to avoid 500
   const passwordCorrect = await user.verifyPassword(password);
   if (!passwordCorrect) {
     throw new HttpError(UNAUTHORIZED, 'Invalid credentials');

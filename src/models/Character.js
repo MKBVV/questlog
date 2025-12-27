@@ -1,6 +1,6 @@
 //mongoose schema for character data model
 import mongoose from 'mongoose';
-import { RACES, CLASSES } from '../utils/constants.js';
+import { RACES, CLASSES, GENDERS } from '../utils/constants.js';
 
 //define character schema with validation rules
 const characterSchema = new mongoose.Schema(
@@ -39,6 +39,11 @@ const characterSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Campaign',
       required: [true, 'Character must belong to a campaign']
+    },
+    gender: {
+      type: String,
+      enum: GENDERS,
+      required: false
     }
   },
   { timestamps: true }

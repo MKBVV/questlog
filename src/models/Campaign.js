@@ -27,12 +27,19 @@ const campaignSchema = new mongoose.Schema(
         default: []
       }
     ],
-    //array of quest references belonging to this campaign
+    //array of quests with per-campaign status
     quests: [
       {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Quest',
-        default: []
+        quest: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'Quest',
+          required: true
+        },
+        status: {
+          type: String,
+          enum: ['active', 'completed'],
+          default: 'active'
+        }
       }
     ]
   },
@@ -43,6 +50,7 @@ const campaignSchema = new mongoose.Schema(
 campaignSchema.set('toJSON', {
   transform: (_document, returnedObject) => {
     returnedObject.id = returnedObject._id.toString();
+    delete returnedObject._id;
     delete returnedObject.__v;
     delete returnedObject.createdAt;
     delete returnedObject.updatedAt;

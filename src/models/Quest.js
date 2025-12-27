@@ -19,11 +19,11 @@ const questSchema = new mongoose.Schema(
       enum: ['active', 'completed'],
       default: 'active'
     },
-    //reference to campaign this quest belongs to
-    campaign: {
+    //reference to user who created this quest
+    createdBy: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Campaign',
-      required: [true, 'Quest must belong to a campaign']
+      ref: 'User',
+      required: [true, 'Quest must have a creator']
     }
   },
   { timestamps: true }
@@ -37,6 +37,18 @@ questSchema.set('toJSON', {
     delete returnedObject.__v;
     delete returnedObject.createdAt;
     delete returnedObject.updatedAt;
+    // If createdBy is populated (object), format it properly
+    if (
+      returnedObject.createdBy &&
+      typeof returnedObject.createdBy === 'object' &&
+      returnedObject.createdBy._id
+    ) {
+      returnedObject.createdBy.id = returnedObject.createdBy._id.toString();
+      delete returnedObject.createdBy._id;
+      delete returnedObject.createdBy.__v;
+    }
+    // If createdBy is just an ID string, convert it to match the User type
+    // This handles cases where createdBy isn't populated
   }
 });
 

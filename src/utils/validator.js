@@ -1,7 +1,7 @@
 //validation schemas for express validator middleware
 //defines validation rules for all api endpoints
 import mongoose, { mongo } from 'mongoose';
-import { RACES, CLASSES } from './constants.js';
+import { RACES, CLASSES, GENDERS } from './constants.js';
 
 //validation schema for campaign creation and updates
 export const campaignSchema = {
@@ -81,6 +81,22 @@ export const characterSchema = {
       errorMessage: "'level' field must be between 1 and 20"
     }
   },
+  gender: {
+    in: ['body'],
+    optional: true,
+    isIn: {
+      options: [GENDERS],
+      errorMessage: "'gender' field must be a valid gender"
+    }
+  },
+  player: {
+    in: ['body'],
+    optional: true,
+    custom: {
+      options: (value) => mongoose.Types.ObjectId.isValid(value),
+      errorMessage: "'player' field must be a valid ObjectId"
+    }
+  },
   campaign: {
     in: ['body'],
     notEmpty: { errorMessage: "'campaign' field is required" },
@@ -134,9 +150,12 @@ export const questSchema = {
   },
   campaign: {
     in: ['body'],
-    notEmpty: { errorMessage: "'campaign' field is required" },
+    optional: true,
     custom: {
-      options: (value) => mongoose.Types.ObjectId.isValid(value),
+      options: (value) => {
+        if (!value) return true; // Allow empty if optional
+        return mongoose.Types.ObjectId.isValid(value);
+      },
       errorMessage: "'campaign' field must be a valid ObjectId"
     }
   }
