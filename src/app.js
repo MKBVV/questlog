@@ -4,6 +4,7 @@ if (!process.env.NODE_ENV) process.env.NODE_ENV = 'test';
 
 import express from 'express';
 import helmet from 'helmet';
+import cors from 'cors';
 import { errorHandler, unknownEndpoint } from './middleware/errorHandlers.js';
 import { sessionMiddleware } from './middleware/session.js';
 import { requireAuth } from './middleware/auth.js';
@@ -28,6 +29,28 @@ const createApp = () => {
   //middleware for parsing json and security headers
   app.use(express.json());
   app.use(helmet());
+
+  //cors middleware for frontend cross origin requests
+  const allowedOrigins = [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    process.env.FRONTEND_URL
+  ].filter(Boolean);
+
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        //allow requests with no origin like mobile apps or curl
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.includes(origin)) {
+          callback(null, true);
+        } else {
+          callback(new Error('Not allowed by CORS'));
+        }
+      },
+      credentials: true
+    })
+  );
 
   //session middleware for user authentication
   app.use(sessionMiddleware);
